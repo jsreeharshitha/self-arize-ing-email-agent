@@ -27,7 +27,20 @@ The **Self-Arizeing Manager (SAM)** is a specialized, autonomous agent part of t
 
 ## 📦 Deployment
 
-SAM is designed to run on **Google Cloud Run**. Deployment is managed via the scripts in the `deploy/` directory.
+SAM is designed to run on **Google Cloud Run**. 
+
+### **Windows (PowerShell)**
+From the `agents/self-arizeing-manager` directory:
+```powershell
+powershell.exe -File deploy/deploy_sam.ps1
+```
+
+### **Linux/macOS (Bash)**
+From the `agents/self-arizeing-manager` directory:
+```bash
+chmod +x deploy/deploy_sam.sh
+./deploy/deploy_sam.sh
+```
 
 ---
 *Built for the Google Rapid Agent Hackathon.*
