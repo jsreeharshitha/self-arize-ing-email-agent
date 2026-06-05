@@ -25,6 +25,14 @@ The **Self-Arizeing Manager (SAM)** is a specialized, autonomous agent part of t
 - `GET /api/verify-sam`: Dedicated health and infrastructure diagnostic check.
 - `GET /`: Status check.
 
+## Screenshots
+
+| Home Menu | Weekly Learning Report |
+| :---: | :---: |
+| ![Home Menu](screenshots/1.Self_Arizeing_Home_Menu.png) | ![Weekly Learning Report](screenshots/2.Self_Arizeing_Weekly_Report_of_Agent_Learning.png) |
+| **Mail-Specific Actions** | **Delete-and-Learn Action** |
+| ![Mail-Specific Actions](screenshots/3.Self_Arizeing_Mail-Specific_Learning_Actions.png) | ![Delete-and-Learn Action](screenshots/4.Self_Arizeing_Delete-and-Learn_Action.png) |
+
 ## 📦 Deployment
 
 SAM is designed to run on **Google Cloud Run**. 
@@ -41,6 +49,10 @@ From the `agents/self-arizeing-manager` directory:
 chmod +x deploy/deploy_sam.sh
 ./deploy/deploy_sam.sh
 ```
+
+## Architecture
+
+![Architecture](self-arizeing-manager-agent-architecture.jpg)
 
 ---
 *Built for the Google Rapid Agent Hackathon.*
