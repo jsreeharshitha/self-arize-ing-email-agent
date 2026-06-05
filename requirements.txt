@@ -1,0 +1,14 @@
+arize-phoenix-otel
+openinference-instrumentation-google-genai
+arize-phoenix
+mcp[fastmcp]
+fastapi
+uvicorn
+pydantic
+pymongo
+google-cloud-aiplatform
+voyageai
+python-dotenv
+requests
+numpy
+scikit-learn
