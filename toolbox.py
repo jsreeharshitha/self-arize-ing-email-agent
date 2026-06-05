@@ -68,7 +68,7 @@ def analyze_failure_and_update_preferences(user_id: str, trace_id: str):
         embedding = generate_embedding(note)
 
         # 4. Update MongoDB
-        # We extend the preference doc with the vector embedding for semantic search
+        # We use trace_ref as the unique key to prevent overwriting insights from different failures
         pref_doc = {
             "user_id": user_id,
             "sender_domain": insight.get("sender_domain", "global"),
@@ -82,10 +82,10 @@ def analyze_failure_and_update_preferences(user_id: str, trace_id: str):
             "last_updated": datetime.now(timezone.utc).isoformat()
         }
 
-        # Direct DB update to include the vector field (not in the standard MCP tool yet)
+        # Direct DB update to include the vector field
         collection = get_collection(settings.PREFERENCES_COLLECTION)
         collection.update_one(
-            {"user_id": user_id, "sender_domain": pref_doc["sender_domain"]},
+            {"user_id": user_id, "trace_ref": trace_id}, # Use trace_ref for uniqueness
             {"$set": pref_doc},
             upsert=True
         )
@@ -162,9 +162,10 @@ def report_hitl_action(user_id: str, message_id: str, action: str, reason: str =
             return "Failed to parse HITL insight."
 
         # 3. Store as Preference
-        from db.mongo_client import get_collection as get_coll
+        from tools.mongodb_mcp import update_user_preference
         update_user_preference(
             user_id=user_id,
+            message_id=message_id, # Pass the message_id for uniqueness
             sender_domain=sender_domain,
             llm_semantic_note=insight["llm_semantic_note"],
             preferred_action=insight["preferred_action"],
