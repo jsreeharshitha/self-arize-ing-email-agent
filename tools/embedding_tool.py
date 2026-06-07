@@ -1,22 +1,26 @@
-import voyageai
-from config import settings
+import vertexai
+from vertexai.language_models import TextEmbeddingInput, TextEmbeddingModel
+import os
 
-def generate_embedding(text: str, model: str = "voyage-3"):
+def generate_embedding(text: str, model_name: str = "text-embedding-004"):
     """
-    Generates a vector embedding for the given text using Voyage AI.
-    
-    Args:
-        text (str): The text to embed.
-        model (str): The Voyage AI model to use.
+    Generates a 768-dimension vector embedding using Google Vertex AI.
+    Aligned with the Suite-wide Vertex AI standard.
+    """
+    if not text or not text.strip():
+        return [0.0] * 768
+
+    try:
+        project_id = os.getenv("PROJECT_ID", "grah-2026")
+        vertexai.init(project=project_id, location="us-central1")
+        model = TextEmbeddingModel.from_pretrained(model_name)
         
-    Returns:
-        list: The vector embedding.
-    """
-    if not settings.VOYAGE_API_KEY:
-        print("[!] VOYAGE_API_KEY not found in settings.")
-        return []
-
-    vo = voyageai.Client(api_key=settings.VOYAGE_API_KEY)
-    print(f"Generating vector embedding via Voyage AI using model {model}...")
-    result = vo.embed([text], model=model, input_type="document")
-    return result.embeddings[0]
+        inputs = [TextEmbeddingInput(text, "RETRIEVAL_DOCUMENT")]
+        embeddings = model.get_embeddings(inputs)
+        
+        print(f"Generating Vertex AI embedding for preference using model {model_name}...")
+        return embeddings[0].values
+    except Exception as e:
+        print(f"Vertex Embedding Error: {str(e)}")
+        # Fallback to zero vector to prevent crash, though not ideal for search
+        return [0.0] * 768
