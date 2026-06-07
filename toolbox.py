@@ -143,12 +143,12 @@ def report_hitl_action(user_id: str, message_id: str, action: str, reason: str =
 
         TASK:
         Formulate a 'Semantic Rule' for future behavior.
-        If it's an unsubscribe/delete, the rule should favor archiving/ignoring similar domains.
+        The 'preferred_action' must match the user's intent to help future filtering.
         
         OUTPUT FORMAT (Strict JSON):
         {{
             "llm_semantic_note": "A concise rule (e.g., 'User dislikes newsletters about X')",
-            "preferred_action": "archive|label|none",
+            "preferred_action": "unsubscribe|archive|delete|label|none",
             "confidence_score": 0.9
         }}
         """
