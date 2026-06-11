@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAM Agent Dashboard</title>
+    <style>
+        :root { --primary: #4285f4; --surface: #ffffff; --border: #dadce0; }
+        body { font-family: 'Roboto', sans-serif; background: #f1f3f4; padding: 20px; }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+        .btn { padding: 8px 16px; border-radius: 4px; cursor: pointer; border: 1px solid var(--border); }
+        .btn-confirm { background: var(--primary); color: white; border: none; }
+    </style>
+</head>
+<body>
+    <h1>Self-Arizeing Manager (SAM) - Mail Learning</h1>
+    <div id="mailList">Loading emails...</div>
+
+    <script>
+        async function loadEmails() {
+            // Placeholder: SAM Agent would fetch its own categorized emails here
+            const container = document.getElementById('mailList');
+            container.innerHTML = `
+                <div class="card">
+                    <div>
+                        <h3>Actionable Insight: Marketing Blast</h3>
+                        <p>Sender: marketing@brand.com</p>
+                    </div>
+                    <div>
+                        <button class="btn" onclick="submitFeedback('delete')">Delete & Learn</button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        async function submitFeedback(action) {
+            // Calls SAM's report_hitl_action tool via main.py endpoint
+            alert(`Simulated: Reporting ${action} action to SAM Agent.`);
+        }
+        
+        loadEmails();
+    </script>
+</body>
+</html>

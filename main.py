@@ -1,11 +1,18 @@
 import os
 from fastapi import FastAPI, Request, HTTPException
+from fastapi.staticfiles import StaticFiles
 from mcp.server.fastmcp import FastMCP
 from telemetry import init_telemetry
 from toolbox import run_self_arize_loop, analyze_failure_and_update_preferences
 from tools.phoenix_mcp import mcp as phoenix_mcp
 from tools.mongodb_mcp import mcp as mongo_mcp
 import uvicorn
+
+app = FastAPI(title="Self-Arizeing Manager Agent")
+
+# Mount the static demo folder
+if os.path.exists("demo"):
+    app.mount("/demo", StaticFiles(directory="demo", html=True), name="demo")
 
 # --- 1. INITIALIZE TELEMETRY ---
 init_telemetry()
