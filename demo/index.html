@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SAM Agent Dashboard</title>
     <style>
-        :root { --primary: #4285f4; --surface: #ffffff; --border: #dadce0; }
+        :root { --primary: #4285f4; --surface: #ffffff; --border: #dadce0; --tag-bg: #e8f0fe; --tag-text: #1967d2; }
         body { font-family: 'Roboto', sans-serif; background: #f1f3f4; padding: 20px; }
         .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
         .btn { padding: 8px 16px; border-radius: 4px; cursor: pointer; border: 1px solid var(--border); }
         .btn-confirm { background: var(--primary); color: white; border: none; }
+        .action-tag { background: var(--tag-bg); color: var(--tag-text); padding: 4px 8px; border-radius: 4px; font-size: 0.85em; font-weight: bold; margin-left: 8px; }
     </style>
 </head>
 <body>
@@ -18,24 +19,56 @@
 
     <script>
         async function loadEmails() {
-            // Placeholder: SAM Agent would fetch its own categorized emails here
             const container = document.getElementById('mailList');
-            container.innerHTML = `
-                <div class="card">
-                    <div>
-                        <h3>Actionable Insight: Marketing Blast</h3>
-                        <p>Sender: marketing@brand.com</p>
+            container.innerHTML = 'Loading...';
+            
+            try {
+                const res = await fetch('/api/emails');
+                const data = await res.json();
+                
+                if (data.length === 0) {
+                    container.innerHTML = '<p>No emails found.</p>';
+                    return;
+                }
+                
+                container.innerHTML = data.map(mail => `
+                    <div class="card">
+                        <div>
+                            <h3>
+                                ${mail.subject || 'No Subject'}
+                                ${mail.action_taken ? `<span class="action-tag">${mail.action_taken.toUpperCase()}</span>` : ''}
+                            </h3>
+                            <p>Snippet: ${mail.snippet || 'No Snippet'}</p>
+                            <p>Category: ${mail.label || 'Unclassified'}</p>
+                        </div>
+                        <div>
+                            <button class="btn" onclick="submitFeedback('${mail.message_id}', 'delete')">Delete & Learn</button>
+                            <button class="btn" onclick="submitFeedback('${mail.message_id}', 'archive')">Archive & Learn</button>
+                        </div>
                     </div>
-                    <div>
-                        <button class="btn" onclick="submitFeedback('delete')">Delete & Learn</button>
-                    </div>
-                </div>
-            `;
+                `).join('');
+            } catch (e) {
+                container.innerHTML = '<p>Error loading emails.</p>';
+            }
         }
         
-        async function submitFeedback(action) {
-            // Calls SAM's report_hitl_action tool via main.py endpoint
-            alert(`Simulated: Reporting ${action} action to SAM Agent.`);
+        async function submitFeedback(messageId, action) {
+            const reason = prompt("Optional reason for " + action + ":");
+            const res = await fetch('/mcp/call', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    tool: 'report_hitl_action',
+                    arguments: {
+                        user_id: 'rahulgputcha@gmail.com',
+                        message_id: messageId,
+                        action: action,
+                        reason: reason || ""
+                    }
+                })
+            });
+            const data = await res.json();
+            alert(JSON.stringify(data));
         }
         
         loadEmails();

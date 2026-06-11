@@ -172,6 +172,12 @@ def report_hitl_action(user_id: str, message_id: str, action: str, reason: str =
             confidence_score=insight["confidence_score"]
         )
 
+        # 4. Update the email record with the action taken
+        email_collection.update_one(
+            {"message_id": message_id},
+            {"$set": {"action_taken": action}}
+        )
+
         return f"HITL Learned: {insight['llm_semantic_note']}"
     except Exception as e:
         return f"Error in HITL reporting: {str(e)}"

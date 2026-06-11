@@ -1,7 +1,7 @@
 arize-phoenix-otel
 openinference-instrumentation-google-genai
 arize-phoenix
-mcp[fastmcp]
+mcp
 fastapi
 uvicorn
 pydantic

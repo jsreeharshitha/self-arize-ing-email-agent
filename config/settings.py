@@ -13,3 +13,4 @@ PHOENIX_COLLECTOR_ENDPOINT = os.getenv("PHOENIX_COLLECTOR_ENDPOINT", "https://ap
 DB_NAME = "smart_email_manager"
 PREFERENCES_COLLECTION = "UserPreferences"
 SESSIONS_COLLECTION = "UserSessions"
+EMAIL_COLLECTION = "EmailData"

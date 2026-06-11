@@ -49,7 +49,8 @@ Write-Host "`n[4/4] Deploying SAM Agent to Cloud Run..."
 gcloud run deploy self-arizeing-manager-agent `
     --image $IMAGE `
     --platform managed --region $REGION --allow-unauthenticated `
-    --set-env-vars="PHOENIX_COLLECTOR_ENDPOINT=https://app.phoenix.arize.com,PHOENIX_PROJECT_NAME=gmail-suite-sam,MONGO_URI=$($env:MONGO_URI),PHOENIX_API_KEY=$($env:PHOENIX_API_KEY),VOYAGE_API_KEY=$($env:VOYAGE_API_KEY),PROJECT_ID=$PROJECT_ID"
+    --memory 2Gi --cpu 1 `
+    --update-env-vars="PHOENIX_COLLECTOR_ENDPOINT=https://app.phoenix.arize.com,PHOENIX_PROJECT_NAME=gmail-suite-sam,MONGO_URI=$($env:MONGO_URI),PHOENIX_API_KEY=$($env:PHOENIX_API_KEY),VOYAGE_API_KEY=$($env:VOYAGE_API_KEY),PROJECT_ID=$PROJECT_ID"
 
 Write-Host "`n[+] Self-Arizeing Manager Stack Deployment Complete!"
 

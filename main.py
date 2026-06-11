@@ -8,21 +8,20 @@ from tools.phoenix_mcp import mcp as phoenix_mcp
 from tools.mongodb_mcp import mcp as mongo_mcp
 import uvicorn
 
-app = FastAPI(title="Self-Arizeing Manager Agent")
+import os
+from fastapi import FastAPI, Request, HTTPException
+from fastapi.staticfiles import StaticFiles
+from mcp.server.fastmcp import FastMCP
+from telemetry import init_telemetry
+from toolbox import run_self_arize_loop, analyze_failure_and_update_preferences
+from tools.phoenix_mcp import mcp as phoenix_mcp
+from tools.mongodb_mcp import mcp as mongo_mcp
+import uvicorn
 
-# Mount the static demo folder
-if os.path.exists("demo"):
-    app.mount("/demo", StaticFiles(directory="demo", html=True), name="demo")
-
-# --- 1. INITIALIZE TELEMETRY ---
-init_telemetry()
-
-# --- 2. INITIALIZE FastMCP ---
-# We use a single FastMCP instance to aggregate all tools
+# --- 1. INITIALIZE FastMCP ---
 mcp = FastMCP("SelfArizeingManager")
 
 # Manually register the tools from the sub-modules
-# (FastMCP doesn't currently support easy multi-file merging without manual re-registration)
 @mcp.tool()
 def pull_failed_traces(project_name: str = "default", lookback_minutes: int = 60) -> str:
     from tools.phoenix_mcp import pull_failed_traces as pft
@@ -63,8 +62,15 @@ def generate_weekly_summary(user_id: str) -> str:
     from toolbox import generate_weekly_summary as gws
     return gws(user_id)
 
-# --- 3. INITIALIZE FASTAPI ---
-app = FastAPI(title="SAM Agent - MCP SSE")
+# --- 2. INITIALIZE FastAPI ---
+app = FastAPI(title="Self-Arizeing Manager Agent")
+
+# Mount the static demo folder
+if os.path.exists("demo"):
+    app.mount("/demo", StaticFiles(directory="demo", html=True), name="demo")
+
+# --- 3. INITIALIZE TELEMETRY ---
+init_telemetry()
 
 @app.post("/mcp/call")
 async def call_mcp_tool(request: Request):
@@ -137,6 +143,33 @@ async def verify_sam_system(project_id: str):
         results["vertex_ai"] = {"status": "error", "message": f"Vertex AI Error: {str(e)}"}
 
     return results
+
+@app.get("/api/emails")
+async def get_emails():
+    """Fetches emails from MongoDB for the SAM Demo UI."""
+    from db.mongo_client import get_collection
+    try:
+        from config import settings
+        collection = get_collection(settings.EMAIL_COLLECTION)
+        emails_cursor = collection.find(
+            {},
+            {"subject": 1, "snippet": 1, "label": 1, "message_id": 1, "email_semantic_score": 1, "classification_attempts": 1, "action_taken": 1}
+        ).sort("arrival_at", -1).limit(20)
+        
+        # Convert list of docs and stringify the ObjectId
+        results = []
+        for doc in emails_cursor:
+            # Explicitly include fields even if they might be missing to prevent UI undefined
+            doc["id"] = str(doc.pop("_id"))
+            doc["subject"] = doc.get("subject", "No Subject")
+            doc["snippet"] = doc.get("snippet", "No Snippet")
+            doc["label"] = doc.get("label", "Unclassified")
+            doc["action_taken"] = doc.get("action_taken", None)
+            results.append(doc)
+            
+        return results
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
 
 @app.get("/")
 async def root():
